@@ -20,11 +20,6 @@ app.locals.snapshot = {
 app.set('view engine', 'ejs');
 app.set('views', fileURLToPath(new URL('../views/', import.meta.url)));
 app.get('/', (req, res) => res.render('dashboard', app.locals.snapshot));
-app.get('/vendor/vue.js', (req, res) => {
-  res.sendFile(
-    fileURLToPath(import.meta.resolve('vue/dist/vue.esm-browser.prod.js')),
-  );
-});
 app.use(express.static(fileURLToPath(new URL('../public/', import.meta.url))));
 app.use('/api', usageRoutes);
 app.use('/api', (req, res) =>

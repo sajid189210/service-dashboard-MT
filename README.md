@@ -97,7 +97,7 @@ in views/partials contain the markup for each dashboard section.
 
 Vue 3 mounts on #dashboard. State and API calls live in public/js/dashboard.js.
 The chart and table templates in chart.ejs and table.ejs pair with TrendChart.js
-and ServiceTable.js. Shared formatting lives in format.js. Express serves Vue
+and ServiceTable.js. Shared formatting lives in format.js. The install script copies Vue into public/vendor/
 from the installed npm package, so the browser needs no CDN or build step.
 
 ## Reviewer walkthrough
