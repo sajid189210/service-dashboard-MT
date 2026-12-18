@@ -1,118 +1,102 @@
-# Service usage dashboard
+# Relay · Service usage dashboard
 
-Use Node.js 24 or later. Express 5 is the backend. No credentials are required.
+[Open the deployed dashboard](https://service-dashboard-mt.vercel.app/) · [View the API response](https://service-dashboard-mt.vercel.app/api/services)
 
-On a fresh checkout run `npm ci && npm start` from this directory (PowerShell 7 or bash) and open http://127.0.0.1:3000.
-The dashboard opens on the last day in the snapshot. Set PORT to change the port.
-Run `npm test` to verify the snapshot.
+Relay helps an operations lead decide which of eight services to investigate first. It uses a fixed snapshot from October 1–30, 2026. The dashboard opens on the last day in the file.
 
-## Source
+**Start with search.** On October 30, search accounted for 9,911 of 12,884 errors (77%) on just 16% of requests. Its weekly error rate rose from 0.84% to 2.70% while traffic fell. The data shows where to investigate, but it cannot establish the cause.
 
-[Original assignment dataset](https://hiring.id8devhub.com/datasets/service-usage.json)
-is stored unchanged in data/service-usage.json. It covers 1–30 October 2026.
-The 241 rows include an exact duplicate. Two service labels differ only in case.
-The loader preserves all values, including missing latency and a negative cost.
-The header opens all data notes. The button above the metrics opens only the notes for the current selection.
+## Run locally
 
+Use Node.js 24 or later and npm. From the repository root in PowerShell 7 or Bash, run
 
-## Cleaning and validation
+```sh
+npm ci && npm start
+```
 
-src/services/dataCleaningService.js returns rows and issues. Source row numbers are one-based positions
-in the original array. Invalid records are excluded with field names for review.
-Dates must exist, labels must be nonblank, costs must be finite, and latency
-must be null or nonnegative and finite. Counts must be nonnegative safe integers.
-We assume errors count failed requests and cannot exceed requests.
+Open [localhost on port 3000](http://127.0.0.1:3000). Set `PORT` before starting if that port is occupied. After installation, use `npm start` to restart. No database, credentials or separate frontend server are needed.
 
-The October snapshot produces 240 retained rows and seven notices.
+## Two-minute walkthrough
 
-- Remove one Oct 12 payment duplicate after comparing all seven source fields.
-- Trim and lowercase service names. Record the Oct 19 Payments-API change.
-- Flag both distinct payment readings sharing a date and region as a conflict.
-  Keep both in provisional totals. Do not infer a replacement service or combine percentiles.
-- Flag Oct 19 as missing for web-gateway. Coverage assumes every observed
-  service reports daily between the earliest and latest retained dates.
-- Keep the two null latency values unknown (Oct 5 media-resize and Oct 15 auth-api).
-- Preserve the Oct 9 search cost of -$130.28 pending confirmation of a credit.
+1. Check **Requests** for traffic volume, **Errors** for impact and **Error rate** for the share of requests that failed. October 30 shows 1,693,167 requests, 12,884 errors and a 0.76% error rate.
+2. Click **Inspect search** in Weekly watch. Select **Last 7 days** to see 42,156 errors, up 28,661 from the previous week.
+3. Return to **All services**. Type `api` in the table search to see two matches. Search narrows the table only. The service selector filters the entire dashboard.
+4. Select `web-gateway` and set both custom dates to October 19. A missing reading appears. Switch to `payments-api` and open the two data notes for that selection.
 
-Tests reconcile 239 distinct service-days, 44,817,354 requests, 168,255 errors
-and $16,730.00 net cost. Run npm test after changing the cleaner.
+The date range controls the totals and table. Charts show up to 30 days ending on the selected end date. Hover over the chart or focus it and use arrow keys to inspect a day. Click column headings to sort. On narrow screens, scroll the table horizontally.
 
+## Testing
 
-## Express usage API
+Run the test suite after installation. The HTTP tests start their own server on a temporary port.
 
-After installation, restart with npm start. Run npm test for data and HTTP tests.
+```sh
+npm test
+```
 
-- [All services, full snapshot](http://127.0.0.1:3000/api/usage)
-- [Final week of search](http://127.0.0.1:3000/api/usage?service=search&from=2026-10-24&to=2026-10-30)
+**Last local run on Node.js 24.16.0** — 16 passed, 0 failed, 0 skipped.
 
-GET /api/usage accepts an optional case-insensitive service and inclusive
-from and to dates (YYYY-MM-DD). Omitted dates default to snapshot bounds.
-Invalid ranges and unknown services return HTTP 400.
+| Test file | Tests | Coverage |
+| --- | ---: | --- |
+| [usage.test.js](test/usage.test.js) | 1 | Source fields, row count, dates and services |
+| [clean.test.js](test/clean.test.js) | 5 | Deduplication, malformed records, conflicting labels, missing days, signed costs and null latency |
+| [metrics.test.js](test/metrics.test.js) | 2 | Weighted rates, rounding, currency and percentile handling |
+| [api.test.js](test/api.test.js) | 8 | HTTP responses, filters, search, invalid inputs, weekly comparisons, EJS rendering and Vue delivery |
 
-The JSON includes available services and dates, filters, retained record count,
-totals, byService ranked by errors, daily observations, matching issues and
-snapshot-wide rejected rows. error_rate_pct is 100 times total errors divided
-by total requests, or null for zero requests. p95_ms is available only for a
-single observation with known latency. Missing days are omitted from daily.
-Check records before interpreting zero totals as measured usage.
+Separate Chrome checks covered desktop and mobile widths, sorting, date changes, skeleton loading, missing data and retry after a failed request. These browser checks are outside `npm test`. After deployment, I verified the live overview, service list and search filter for the final seven days.
 
-## Backend organization
+## Data handling
 
-Express loads the JSON model once at startup and keeps a cleaned snapshot in
-app.locals. Restart after changing the file. Routes map URLs to controllers,
-which validate input and return JSON. Services handle cleaning, aggregation
-and weekly comparisons without depending on HTTP. The EJS templates in views/ and Vue components
-in public/ provide the view layer.
+The [original dataset](https://hiring.id8devhub.com/datasets/service-usage.json) is stored unchanged in [data/service-usage.json](data/service-usage.json). The [cleaner](src/services/dataCleaningService.js) returns retained rows and notices with one-based source positions where applicable.
 
-- GET /api/services returns service names and the available date range.
-- GET /api/usage?q=api searches service names by case-insensitive substring.
-  Combine q with service and dates to narrow the result. A search with no
-  matches returns zero records. Quality notes are included in issues.
-- GET /api/insights?to=2026-10-30 compares October 24–30 with October 17–23.
-  The end date defaults to the latest snapshot day. The same service and q
-  filters apply. The from parameter is validated if provided, but the two
-  seven-day windows always end at to, even for a single-day dashboard.
+| Observation | Treatment |
+| --- | --- |
+| October 12, payments-api | Remove one exact duplicate after comparing all seven fields. |
+| October 19, Payments-API | Trim and lowercase names. Flag the spelling change and the conflict with another payment reading for the same date and region. Keep both in provisional totals. |
+| October 19, web-gateway | Show a gap. The source does not establish whether either payment record belongs to the gateway. |
+| October 5, media-resize and October 15, auth-api | Preserve both null latency readings and keep the other metrics. |
+| October 9, search | Retain the negative $130.28 cost as a possible credit and flag it for review. |
 
-A finding requires both error count and weighted error rate to rise.
-Rank by additional errors. This can include small changes and is a triage
-aid, not a statistical significance test. Services with missing days,
-conflicting records or zero weekly traffic appear in skipped. If the
-snapshot cannot cover both windows the reason is insufficient_history.
+The 241 input rows yield **240 retained rows, 239 distinct service-days and seven notices**. Full-period totals are 44,817,354 requests, 168,255 errors and $16,730.00 in reported net cost.
 
+Invalid dates, blank labels, invalid counts, non-finite costs and invalid latency values cause a record to be excluded and reported. The cleaner assumes errors count failed requests and each observed service reports daily between the earliest and latest retained dates.
 
-## Dashboard
+## How the numbers work
 
-Select a service or click its table row name to filter the page. Choose a
-preset or apply custom dates for totals and the table. Search narrows only
-the table. Click column headings to sort. On small screens scroll the table
-horizontally for latency and cost. The chart and sparklines show up to 30 days
-through the selected end date. Hover or focus the chart and use arrow keys
-to read individual days. Rate changes use percentage points (pp).
+- Error rate is `100 × total errors / total requests`. A zero denominator yields an unavailable rate. Daily changes in rates use percentage points.
+- Costs are summed in cents. A p95 is shown only for a single observation with known latency. Combining daily percentiles would require additional distribution data.
+- Weekly watch compares the last seven days ending on the selected date with the preceding seven. Both error count and weighted rate must rise. The service with the most additional errors appears first. This rule can flag small changes.
+- Incomplete weeks, conflicting records or zero weekly traffic disqualify a service from comparison. The API reports the reason. Fewer than 14 days of history yields `insufficient_history`.
 
-## View layer
+## API and architecture
 
-Start with views/dashboard.ejs for the page structure. Express renders the
-service options, snapshot bounds and quality notes using EJS. The partials
-in views/partials contain the markup for each dashboard section.
+| Endpoint | Purpose |
+| --- | --- |
+| [GET /api/services](https://service-dashboard-mt.vercel.app/api/services) | Service names and snapshot bounds |
+| [GET /api/usage](https://service-dashboard-mt.vercel.app/api/usage?service=search&from=2026-10-24&to=2026-10-30) | Totals, daily observations, ranked services, matching notices and rejected records |
+| [GET /api/insights](https://service-dashboard-mt.vercel.app/api/insights?to=2026-10-30) | Weekly windows, ranked findings and skipped services |
 
-Vue 3 mounts on #dashboard. State and API calls live in public/js/dashboard.js.
-The chart and table templates in chart.ejs and table.ejs pair with TrendChart.js
-and ServiceTable.js. Shared formatting lives in format.js. The install script copies Vue into public/vendor/
-from the installed npm package, so the browser needs no CDN or build step.
+Usage accepts an exact case-insensitive `service`, a partial name `q` and inclusive `from` and `to` dates in YYYY-MM-DD format. Dates default to the snapshot bounds. Invalid ranges and unknown services return HTTP 400. Check `records` before interpreting zero totals. Insights accepts the same filters but anchors both weeks to `to` regardless of `from`.
 
-## Reviewer walkthrough
+Express loads the JSON once at startup. Restart after changing the file. [Routes](src/routes) and [controllers](src/controllers) handle HTTP. The [model](src/models) reads the snapshot and [services](src/services) clean and aggregate it.
 
-1. Open the latest day. The 1,693,167 requests provide context for the
-   12,884 errors. The weighted error rate is 0.76%.
-2. Inspect search from Weekly watch. Its error count increased by 28,661
-   between October 17–23 and October 24–30. Choose Last 7 days to see
-   the 42,156 errors in the second window.
-3. Return to All services. Search for "api" in the table to see two matches.
-4. Select web-gateway and set both custom dates to October 19. Expect a
-   missing reading. Switch to payments-api to inspect the two related notes.
+[dashboard.ejs](views/dashboard.ejs) assembles the view from [partials](views/partials). [Vue](public/js/dashboard.js) fetches updates without page reloads. The install script copies Vue into `public/vendor/` so Vercel can serve it directly. Vercel uses the default Express export in [src/app.js](src/app.js).
+
+## Development timeline
+
+The brief suggested about one hour. These milestones come from Git commits on December 18, 2026 (IST). The first and last implementation commits are about 43 minutes apart. That interval excludes earlier analysis and does not measure total time spent.
+
+| Time (IST) | Milestone |
+| --- | --- |
+| 15:24 | Project setup and snapshot loading |
+| 15:30 | Validation, usage API and weekly insights |
+| 15:37–15:43 | Dashboard layout, Vue and EJS components, loading states and request handling |
+| 15:54–15:55 | QA refinements and removal of the GitHub Pages workflow |
+| 16:04–16:06 | Vercel fixes for the Express default export and Vue asset delivery |
+
+## How I used Codex
+
+I used Codex to inspect the dataset and plan the work in stages. I chose Express, the MVC structure and Vue with EJS. Codex helped implement each stage, run tests, check browser interactions and diagnose the deployment using Vercel logs.
 
 ## What I would change
 
-I would ask the data provider for stable service IDs and a daily service
-roster. These would make the October 19 attribution easier to verify and
-allow coverage checks to catch a service missing from the entire snapshot.
+I would ask the data provider for stable service IDs and a daily roster. Those would help resolve the October 19 conflict and detect a service missing from the entire snapshot.
