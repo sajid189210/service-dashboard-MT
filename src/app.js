@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { loadUsage } from './models/usageModel.js';
 import { cleanUsage } from './services/dataCleaningService.js';
@@ -15,10 +16,7 @@ app.locals.snapshot = {
   available: { first: dates[0], latest: dates.at(-1) }
 };
 
-app.get('/', (req, res) => {
-  res.type('text').send('Service dashboard | Express API ready\n' +
-    rows.length + ' retained records.\n' + issues.length + ' data quality notices.\n/api/usage');
-});
+app.use(express.static(fileURLToPath(new URL('../public/', import.meta.url))));
 app.use('/api', usageRoutes);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Unknown API route.' }));
 app.use((error, req, res, next) => {
@@ -26,3 +24,4 @@ app.use((error, req, res, next) => {
   console.error(error);
   res.status(500).json({ error: 'Unable to process request.' });
 });
+

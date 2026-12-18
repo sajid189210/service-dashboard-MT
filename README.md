@@ -3,7 +3,7 @@
 Use Node.js 24 or later. Express 5 is the backend. No credentials are required.
 
 On a fresh checkout run `npm ci && npm start` from this directory (PowerShell 7 or bash) and open http://127.0.0.1:3000.
-The setup page confirms the retained record and quality notice counts. Set PORT to change the port.
+The dashboard opens on the last day in the snapshot. Set PORT to change the port.
 Run `npm test` to verify the snapshot.
 
 ## Source
@@ -12,7 +12,7 @@ Run `npm test` to verify the snapshot.
 is stored unchanged in data/service-usage.json. It covers 1–30 October 2026.
 The 241 rows include an exact duplicate. Two service labels differ only in case.
 The loader preserves all values, including missing latency and a negative cost.
-The dashboard UI is pending.
+Data notes lists the full snapshot findings.
 
 
 ## Cleaning and validation
@@ -62,7 +62,7 @@ Express loads the JSON model once at startup and keeps a cleaned snapshot in
 app.locals. Restart after changing the file. Routes map URLs to controllers,
 which validate input and return JSON. Services handle cleaning, aggregation
 and weekly comparisons without depending on HTTP. The browser dashboard
-will provide the view layer.
+in public/ provides the view layer.
 
 - GET /api/services returns service names and the available date range.
 - GET /api/usage?q=api searches service names by case-insensitive substring.
@@ -78,3 +78,13 @@ Rank by additional errors. This can include small changes and is a triage
 aid, not a statistical significance test. Services with missing days,
 conflicting records or zero weekly traffic appear in skipped. If the
 snapshot cannot cover both windows the reason is insufficient_history.
+
+
+## Dashboard
+
+Select a service or click its table row name to filter the page. Choose a
+preset or apply custom dates for totals and the table. Search narrows only
+the table. Click column headings to sort. On small screens scroll the table
+horizontally for latency and cost. The chart and sparklines show up to 30 days
+through the selected end date. Hover or focus the chart and use arrow keys
+to read individual days. Rate changes use percentage points (pp).
