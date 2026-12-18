@@ -1,8 +1,8 @@
 # Service usage dashboard
 
-Use Node.js 24 or later. No package installation or credentials required.
+Use Node.js 24 or later. Express 5 is the backend. No credentials are required.
 
-Run `npm start` from this directory and open http://127.0.0.1:3000.
+On a fresh checkout run `npm ci && npm start` from this directory (PowerShell 7 or bash) and open http://127.0.0.1:3000.
 The setup page confirms the retained record and quality notice counts. Set PORT to change the port.
 Run `npm test` to verify the snapshot.
 
@@ -12,12 +12,12 @@ Run `npm test` to verify the snapshot.
 is stored unchanged in data/service-usage.json. It covers 1–30 October 2026.
 The 241 rows include an exact duplicate. Two service labels differ only in case.
 The loader preserves all values, including missing latency and a negative cost.
-Aggregation, the usage API and dashboard are pending.
+The dashboard UI is pending.
 
 
 ## Cleaning and validation
 
-src/clean.js returns rows and issues. Source row numbers are one-based positions
+src/services/dataCleaningService.js returns rows and issues. Source row numbers are one-based positions
 in the original array. Invalid records are excluded with field names for review.
 Dates must exist, labels must be nonblank, costs must be finite, and latency
 must be null or nonnegative and finite. Counts must be nonnegative safe integers.
@@ -36,3 +36,45 @@ The October snapshot produces 240 retained rows and seven notices.
 
 Tests reconcile 239 distinct service-days, 44,817,354 requests, 168,255 errors
 and $16,730.00 net cost. Run npm test after changing the cleaner.
+
+
+## Express usage API
+
+After installation, restart with npm start. Run npm test for data and HTTP tests.
+
+- [All services, full snapshot](http://127.0.0.1:3000/api/usage)
+- [Final week of search](http://127.0.0.1:3000/api/usage?service=search&from=2026-10-24&to=2026-10-30)
+
+GET /api/usage accepts an optional case-insensitive service and inclusive
+from and to dates (YYYY-MM-DD). Omitted dates default to snapshot bounds.
+Invalid ranges and unknown services return HTTP 400.
+
+The JSON includes available services and dates, filters, retained record count,
+totals, byService ranked by errors, daily observations, matching issues and
+snapshot-wide rejected rows. error_rate_pct is 100 times total errors divided
+by total requests, or null for zero requests. p95_ms is available only for a
+single observation with known latency. Missing days are omitted from daily.
+Check records before interpreting zero totals as measured usage.
+
+## Backend organization
+
+Express loads the JSON model once at startup and keeps a cleaned snapshot in
+app.locals. Restart after changing the file. Routes map URLs to controllers,
+which validate input and return JSON. Services handle cleaning, aggregation
+and weekly comparisons without depending on HTTP. The browser dashboard
+will provide the view layer.
+
+- GET /api/services returns service names and the available date range.
+- GET /api/usage?q=api searches service names by case-insensitive substring.
+  Combine q with service and dates to narrow the result. A search with no
+  matches returns zero records. Quality notes are included in issues.
+- GET /api/insights?to=2026-10-30 compares October 24–30 with October 17–23.
+  The end date defaults to the latest snapshot day. The same service and q
+  filters apply. The from parameter is validated if provided, but the two
+  seven-day windows always end at to, even for a single-day dashboard.
+
+A finding requires both error count and weighted error rate to rise.
+Rank by additional errors. This can include small changes and is a triage
+aid, not a statistical significance test. Services with missing days,
+conflicting records or zero weekly traffic appear in skipped. If the
+snapshot cannot cover both windows the reason is insufficient_history.

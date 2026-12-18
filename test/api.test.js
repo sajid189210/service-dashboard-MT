@@ -48,3 +48,39 @@ test('rejects unknown or repeated services and invalid ranges', async () => {
     assert.ok((await get(query, 400)).error);
   }
 });
+
+test('metadata and case-insensitive partial search', async () => {
+  const meta = await fetch(new URL('/api/services', url)).then(r => r.json());
+  assert.equal(meta.services.length, 8);
+  assert.deepEqual(meta.available, { first: '2026-10-01', latest: '2026-10-30' });
+  const result = await get('?q=API');
+  assert.deepEqual(result.byService.map(row => row.service).sort(), ['auth-api', 'payments-api']);
+  assert.equal((await get('?q=none')).records, 0);
+  await get('?q=x&q=y', 400);
+});
+
+async function insights(query = '') {
+  const response = await fetch(new URL('/api/insights' + query, url));
+  assert.equal(response.status, 200);
+  return response.json();
+}
+
+test('weekly insights rank search first and suppress unreliable comparisons', async () => {
+  const result = await insights('?from=2026-10-30&to=2026-10-30');
+  assert.equal(result.previous.from, '2026-10-17');
+  assert.equal(result.current.from, '2026-10-24');
+  assert.equal(result.findings[0].service, 'search');
+  assert.equal(result.findings[0].additionalErrors, 28661);
+  assert.deepEqual(result.skipped, [
+    { service: 'payments-api', reason: 'conflict' },
+    { service: 'web-gateway', reason: 'missing_day' }
+  ]);
+});
+
+test('insights respect service, date and search filters', async () => {
+  assert.equal((await insights('?to=2026-10-13')).reason, 'insufficient_history');
+  assert.deepEqual((await insights('?service=ledger')).findings.map(row => row.service), ['ledger']);
+  assert.equal((await insights('?service=reports')).findings.length, 0);
+  assert.equal((await insights('?q=sear')).findings.length, 1);
+  assert.equal((await insights('?to=2026-10-14')).previous.from, '2026-10-01');
+});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanUsage } from '../src/clean.js';
-import { loadUsage } from '../src/usage.js';
+import { cleanUsage } from '../src/services/dataCleaningService.js';
+import { loadUsage } from '../src/models/usageModel.js';
 
 const raw = loadUsage();
 const { rows, issues } = cleanUsage(raw);

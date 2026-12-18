@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadUsage } from '../src/usage.js';
+import { loadUsage } from '../src/models/usageModel.js';
 
 test('October snapshot retains the original rows and fields', () => {
   const rows = loadUsage();
