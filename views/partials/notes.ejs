@@ -1,0 +1,19 @@
+<% const descriptions = {
+  duplicate: 'Exact duplicate removed.',
+  normalized: 'Service name standardized.',
+  conflict: 'Two readings retained. Attribution is uncertain.',
+  missing_day: 'No reading. The trend has a gap.',
+  negative_cost: 'Negative amount retained as a possible credit.',
+  missing_latency: 'Latency unavailable. Other measurements retained.',
+  invalid: 'Invalid record excluded.'
+}; %>
+<dialog id="notes-dialog">
+  <button id="close" aria-label="Close">×</button>
+  <h2>Data notes</h2>
+  <p>Full snapshot · all services</p>
+  <div id="issues">
+    <% for (const issue of issues.toSorted((a,b) => (a.date || '').localeCompare(b.date || ''))) { %>
+      <p><%= issue.date %> · <%= issue.service || 'Row ' + issue.sourceRow %> — <%= descriptions[issue.type] %></p>
+    <% } %>
+  </div>
+</dialog>

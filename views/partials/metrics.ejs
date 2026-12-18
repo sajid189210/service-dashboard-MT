@@ -1,0 +1,8 @@
+<section id="metrics">
+  <div class="panel card" v-for="(name,key) in metrics" :key="key">
+    {{ name }}
+    <b>{{ format(key,report.totals[key]) }}</b>
+    <span>{{ comparison(key) }}</span>
+    <trend-chart mini :rows="history" :metric="key"></trend-chart>
+  </div>
+</section>

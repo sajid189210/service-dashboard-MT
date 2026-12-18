@@ -84,3 +84,18 @@ test('insights respect service, date and search filters', async () => {
   assert.equal((await insights('?q=sear')).findings.length, 1);
   assert.equal((await insights('?to=2026-10-14')).previous.from, '2026-10-01');
 });
+
+test('dashboard renders EJS partials and serves Vue locally', async () => {
+  const page = await fetch(new URL('/', url));
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /<option value="search">search<\/option>/);
+  assert.match(html, /id="chart-template"/);
+  assert.match(html, /id="table-template"/);
+  assert.doesNotMatch(html, /<%/);
+
+  const vue = await fetch(new URL('/vendor/vue.js', url));
+  assert.equal(vue.status, 200);
+  assert.match(vue.headers.get('content-type'), /javascript/);
+  await vue.body.cancel();
+});

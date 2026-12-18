@@ -88,3 +88,14 @@ the table. Click column headings to sort. On small screens scroll the table
 horizontally for latency and cost. The chart and sparklines show up to 30 days
 through the selected end date. Hover or focus the chart and use arrow keys
 to read individual days. Rate changes use percentage points (pp).
+
+## View layer
+
+Start with views/dashboard.ejs for the page structure. Express renders the
+service options, snapshot bounds and quality notes using EJS. The partials
+in views/partials contain the markup for each dashboard section.
+
+Vue 3 mounts on #dashboard. State and API calls live in public/js/dashboard.js.
+The chart and table templates in chart.ejs and table.ejs pair with TrendChart.js
+and ServiceTable.js. Shared formatting lives in format.js. Express serves Vue
+from the installed npm package, so the browser needs no CDN or build step.

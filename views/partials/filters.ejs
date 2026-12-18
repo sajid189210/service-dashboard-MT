@@ -1,0 +1,25 @@
+<section class="heading">
+  <div>
+    <h1>Service overview</h1>
+    <div id="period" v-if="report">{{ period(report.filters.from, report.filters.to) }}</div>
+  </div>
+  <div class="controls">
+    <select id="service" aria-label="Service" v-model="service" @change="refresh">
+      <option value="">All services</option>
+      <% for (const name of services) { %>
+        <option value="<%= name %>"><%= name %></option>
+      <% } %>
+    </select>
+    <select id="range" aria-label="Date range" v-model="range" @change="refresh">
+      <option value="1">Latest day</option>
+      <option value="7">Last 7 days</option>
+      <option value="30">Last 30 days</option>
+      <option value="custom">Custom range</option>
+    </select>
+  </div>
+</section>
+<form v-if="range === 'custom'" id="custom" @submit.prevent="refresh">
+  <label>From <input type="date" required id="from" :min="first" :max="latest" v-model="from"></label>
+  <label>To <input type="date" required id="to" :min="first" :max="latest" v-model="to"></label>
+  <button>Apply</button>
+</form>

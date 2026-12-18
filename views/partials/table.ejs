@@ -1,0 +1,29 @@
+<template id="table-template">
+  <section class="panel breakdown">
+    <div class="row">
+      <h2>Service breakdown</h2>
+      <input id="search" type="search" v-model.trim="search" placeholder="Search services" aria-label="Search services in table">
+    </div>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr>
+            <th v-for="(name,key) in columns" :key="key" :aria-sort="order(key)">
+              <button @click="sortBy(key)">{{ name }} {{ key === sort ? (direction === 1 ? '↑' : '↓') : '' }}</button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in visible" :key="row.service">
+            <td v-for="(_,key) in columns" :key="key">
+              <button v-if="key === 'service'" @click="$emit('select',row.service)">{{ row.service }}</button>
+              <template v-else>{{ format(key,row[key]) }}</template>
+            </td>
+          </tr>
+          <tr v-if="!visible.length"><td colspan="6">No matching services</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <small>Daily p95 is available for single observations only. A dash indicates unavailable data.</small>
+  </section>
+</template>

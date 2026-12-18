@@ -1,0 +1,32 @@
+<template id="chart-template">
+  <div :id="mini ? null : 'plot'" :tabindex="mini ? null : 0"
+       :aria-label="mini ? null : metrics[metric] + ' trend. Use arrow keys to inspect days.'"
+       @pointermove="inspect" @pointerleave="active = null"
+       @focus="active = rows.length - 1" @blur="active = null"
+       @keydown.left.prevent="move(-1)" @keydown.right.prevent="move(1)">
+    <svg width="100%" height="100%" :viewBox="'0 0 ' + width + ' ' + height"
+         preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient :id="gradient" x2="0" y2="1">
+          <stop :stop-color="color" stop-opacity=".21" />
+          <stop offset="1" :stop-color="color" stop-opacity=".01" />
+        </linearGradient>
+      </defs>
+      <g v-if="!mini" font-size="11" fill="#60756e">
+        <g v-for="tick in levels" :key="tick.y">
+          <line :x1="left" :x2="width - 22" :y1="tick.y" :y2="tick.y" stroke="#e2e9e5" stroke-dasharray="4 4" />
+          <text x="0" :y="tick.y + 4">{{ tick.label }}</text>
+        </g>
+        <text v-for="i in ticks" :key="i" text-anchor="middle" :x="x(i)" :y="height - 4">{{ date(rows[i].date) }}</text>
+      </g>
+      <g v-for="line in lines" :key="line.start">
+        <path :d="line.area" :fill="'url(#' + gradient + ')'" />
+        <path :d="line.path" fill="none" :stroke="color" :stroke-width="mini ? 2 : 2.6" stroke-linejoin="round" />
+        <circle v-if="!mini || line.single" :cx="line.end" :cy="line.y" :r="mini ? 2 : 4" :fill="color" />
+      </g>
+    </svg>
+    <output v-if="!mini && active !== null" :style="{left: tipLeft}">
+      {{ date(rows[active].date) }} · {{ format(metric,rows[active][metric]) }}
+    </output>
+  </div>
+</template>

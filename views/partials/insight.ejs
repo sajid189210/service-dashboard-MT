@@ -1,0 +1,25 @@
+<aside class="panel" id="insight">
+  <label>Weekly watch</label>
+  <template v-if="finding">
+    <h2>{{ finding.service }}</h2>
+    <p>{{ number(finding.additionalErrors) }} more errors than the previous week.
+      The error rate rose from {{ pct(finding.before.error_rate_pct) }} to {{ pct(finding.after.error_rate_pct) }}.</p>
+    <div class="bar" v-for="bar in bars" :key="bar.range.from">
+      <span>{{ bar.range.from.slice(-2) }}–{{ date(bar.range.to) }}</span>
+      <i :style="{width: bar.width}"></i>
+      <b>{{ pct(bar.rate) }}</b>
+    </div>
+  </template>
+  <template v-else>
+    <h2>{{ watch.reason || watch.skipped.length ? 'Limited data' : 'No upward trend' }}</h2>
+    <p>{{ watch.reason ? 'Two complete weeks are needed.' : 'No comparable service had both more errors and a higher error rate.' }}</p>
+  </template>
+  <details v-if="watch.skipped.length">
+    <summary>{{ watch.skipped.length }} excluded from comparison</summary>
+    <div v-for="item in watch.skipped" :key="item.service">
+      {{ item.service }} · {{ item.reason.replaceAll('_', ' ') }}
+    </div>
+  </details>
+  <button v-if="service" @click="select('')">← All services</button>
+  <button v-else-if="finding" @click="select(finding.service)">Inspect {{ finding.service }} →</button>
+</aside>

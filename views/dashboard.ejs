@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relay · Service overview</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <strong>
+        <svg width="33" height="30" viewBox="0 0 33 30" fill="currentColor" aria-hidden="true">
+          <path d="M0 26 10 4h6L6 26zm10 0L20 4h6L16 26zm10 0 7-15h6l-7 15z"/>
+        </svg>
+        Relay
+      </strong>
+      <span>Operations</span>
+      <button id="notes">Data notes (<%= issues.length %>)</button>
+    </nav>
+  </header>
+  <%- include('partials/notes') %>
+
+  <main id="dashboard" data-first="<%= available.first %>" data-latest="<%= available.latest %>" v-cloak>
+    <%- include('partials/filters') %>
+    <div id="status" role="status">
+      <template v-if="loading">Loading snapshot…</template>
+      <template v-else-if="error">{{ error }} <button @click="refresh">Retry</button></template>
+      <template v-else-if="!report.records">No readings for this selection. Try another date or service.</template>
+      <button v-else-if="report.issues.length" @click="openNotes">
+        {{ report.issues.length }} data notes for this selection
+      </button>
+    </div>
+    <div v-if="!loading && !error && report.records" id="content">
+      <%- include('partials/metrics') %>
+      <div class="middle">
+        <section class="panel">
+          <div class="row">
+            <h2>Daily trend</h2>
+            <select id="metric" v-model="metric" aria-label="Chart metric">
+              <option v-for="(name,key) in metrics" :key="key" :value="key">{{ name }}</option>
+            </select>
+          </div>
+          <div id="history">{{ period(history[0].date, report.filters.to) }} · {{ service || 'All services' }}</div>
+          <trend-chart :rows="history" :metric="metric"></trend-chart>
+        </section>
+        <%- include('partials/insight') %>
+      </div>
+      <service-table :rows="report.byService" @select="select"></service-table>
+    </div>
+  </main>
+  <%- include('partials/chart') %>
+  <%- include('partials/table') %>
+</body>
+</html>
+
