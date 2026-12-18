@@ -35,3 +35,4 @@ app.use((error, req, res, next) => {
   console.error(error);
   res.status(500).json({ error: 'Unable to process request.' });
 });
+export default app;
