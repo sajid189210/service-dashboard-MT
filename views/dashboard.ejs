@@ -28,8 +28,8 @@
       <span v-if="loading" class="sr-only">Loading dashboard data…</span>
       <template v-else-if="error">{{ error }} <button @click="refresh">Retry</button></template>
       <template v-else-if="!report.records">No readings for this selection. Try another date or service.</template>
-      <button v-else-if="report.issues.length" @click="openNotes">
-        {{ report.issues.length }} data notes for this selection
+      <button v-else-if="report.issues.length" @click="openNotes(report.filters)">
+        {{ report.issues.length }} {{ report.issues.length === 1 ? 'data note' : 'data notes' }} for this selection
       </button>
     </div>
     <%- include('partials/skeleton') %>
@@ -55,5 +55,3 @@
   <%- include('partials/table') %>
 </body>
 </html>
-
-

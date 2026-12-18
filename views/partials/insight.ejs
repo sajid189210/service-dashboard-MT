@@ -3,11 +3,11 @@
   <template v-if="finding">
     <h2>{{ finding.service }}</h2>
     <p>{{ number(finding.additionalErrors) }} more errors than the previous week.
-      The error rate rose from {{ pct(finding.before.error_rate_pct) }} to {{ pct(finding.after.error_rate_pct) }}.</p>
+      The error rate rose from {{ bars[0].label }} to {{ bars[1].label }}.</p>
     <div class="bar" v-for="bar in bars" :key="bar.range.from">
       <span>{{ bar.range.from.slice(-2) }}–{{ date(bar.range.to) }}</span>
       <i :style="{width: bar.width}"></i>
-      <b>{{ pct(bar.rate) }}</b>
+      <b>{{ bar.label }}</b>
     </div>
   </template>
   <template v-else>

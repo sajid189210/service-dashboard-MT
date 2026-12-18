@@ -10,10 +10,10 @@
 <dialog id="notes-dialog">
   <button id="close" aria-label="Close">×</button>
   <h2>Data notes</h2>
-  <p>Full snapshot · all services</p>
+  <p id="note-scope">Full snapshot · all services</p>
   <div id="issues">
     <% for (const issue of issues.toSorted((a,b) => (a.date || '').localeCompare(b.date || ''))) { %>
-      <p><%= issue.date %> · <%= issue.service || 'Row ' + issue.sourceRow %> — <%= descriptions[issue.type] %></p>
+      <p data-date="<%= issue.date %>" data-service="<%= issue.service %>"><%= issue.date %> · <%= issue.service || 'Row ' + issue.sourceRow %> — <%= descriptions[issue.type] %></p>
     <% } %>
   </div>
 </dialog>

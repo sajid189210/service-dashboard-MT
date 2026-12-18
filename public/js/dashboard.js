@@ -1,13 +1,37 @@
 import { createApp } from '/vendor/vue.js';
-import { number, pct, date, period, shift, format, metrics } from './format.js';
+import {
+  number,
+  comparisonRate,
+  date,
+  period,
+  shift,
+  format,
+  metrics,
+} from './format.js';
 import TrendChart from './TrendChart.js';
 import ServiceTable from './ServiceTable.js';
 
 const root = document.querySelector('#dashboard');
 const { first, latest } = root.dataset;
 const dialog = document.querySelector('#notes-dialog');
-const openNotes = () => dialog.showModal();
-document.querySelector('#notes').onclick = openNotes;
+function openNotes(filters) {
+  const selected = Boolean(filters?.from);
+  dialog.querySelector('#note-scope').textContent = selected
+    ? period(filters.from, filters.to) +
+      ' · ' +
+      (filters.service || 'All services')
+    : 'Full snapshot · all services';
+  for (const note of dialog.querySelectorAll('#issues p')) {
+    const { date, service } = note.dataset;
+    note.hidden =
+      selected &&
+      (date < filters.from ||
+        date > filters.to ||
+        (filters.service && service !== filters.service));
+  }
+  dialog.showModal();
+}
+document.querySelector('#notes').onclick = () => openNotes();
 document.querySelector('#close').onclick = () => dialog.close();
 
 let activeRequest;
@@ -61,7 +85,10 @@ createApp({
         [this.watch.current, after],
       ].map(([range, stats]) => ({
         range,
-        rate: stats.error_rate_pct,
+        label: comparisonRate(
+          stats.error_rate_pct,
+          stats === before ? after.error_rate_pct : before.error_rate_pct,
+        ),
         width: (100 * stats.error_rate_pct) / after.error_rate_pct + '%',
       }));
     },
@@ -72,7 +99,7 @@ createApp({
   methods: {
     date,
     number,
-    pct,
+    comparisonRate,
     format,
     period,
     openNotes,
@@ -92,7 +119,9 @@ createApp({
       const delta = rate ? current - prev : (100 * (current - prev)) / prev;
       return (
         (delta > 0 ? '↑ ' : delta < 0 ? '↓ ' : '') +
-        Math.abs(delta).toFixed(2) +
+        (delta && Math.abs(delta) < 0.005
+          ? '<0.01'
+          : Math.abs(delta).toFixed(2)) +
         (rate ? ' pp' : '%') +
         ' vs previous day'
       );
@@ -113,6 +142,14 @@ createApp({
       const params = { to };
       if (this.service) params.service = this.service;
       try {
+        if (
+          custom &&
+          (!from || !to || from > to || from < first || to > latest)
+        ) {
+          throw Error(
+            'Choose a valid date range within the snapshot. The start must be on or before the end.',
+          );
+        }
         const [report, history, watch] = await Promise.all([
           api('usage', { ...params, from }, signal),
           api('usage', params, signal),

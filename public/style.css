@@ -216,7 +216,7 @@ output {
 }
 .bar {
   display: grid;
-  grid-template-columns: 80px 1fr 54px;
+  grid-template-columns: 80px 1fr max-content;
   width: 100%;
   align-items: center;
   font-size: 12px;

@@ -12,7 +12,7 @@ Run `npm test` to verify the snapshot.
 is stored unchanged in data/service-usage.json. It covers 1–30 October 2026.
 The 241 rows include an exact duplicate. Two service labels differ only in case.
 The loader preserves all values, including missing latency and a negative cost.
-Data notes lists the full snapshot findings.
+The header opens all data notes. The button above the metrics opens only the notes for the current selection.
 
 
 ## Cleaning and validation
@@ -61,8 +61,8 @@ Check records before interpreting zero totals as measured usage.
 Express loads the JSON model once at startup and keeps a cleaned snapshot in
 app.locals. Restart after changing the file. Routes map URLs to controllers,
 which validate input and return JSON. Services handle cleaning, aggregation
-and weekly comparisons without depending on HTTP. The browser dashboard
-in public/ provides the view layer.
+and weekly comparisons without depending on HTTP. The EJS templates in views/ and Vue components
+in public/ provide the view layer.
 
 - GET /api/services returns service names and the available date range.
 - GET /api/usage?q=api searches service names by case-insensitive substring.
@@ -99,3 +99,20 @@ Vue 3 mounts on #dashboard. State and API calls live in public/js/dashboard.js.
 The chart and table templates in chart.ejs and table.ejs pair with TrendChart.js
 and ServiceTable.js. Shared formatting lives in format.js. Express serves Vue
 from the installed npm package, so the browser needs no CDN or build step.
+
+## Reviewer walkthrough
+
+1. Open the latest day. The 1,693,167 requests provide context for the
+   12,884 errors. The weighted error rate is 0.76%.
+2. Inspect search from Weekly watch. Its error count increased by 28,661
+   between October 17–23 and October 24–30. Choose Last 7 days to see
+   the 42,156 errors in the second window.
+3. Return to All services. Search for "api" in the table to see two matches.
+4. Select web-gateway and set both custom dates to October 19. Expect a
+   missing reading. Switch to payments-api to inspect the two related notes.
+
+## What I would change
+
+I would ask the data provider for stable service IDs and a daily service
+roster. These would make the October 19 attribution easier to verify and
+allow coverage checks to catch a service missing from the entire snapshot.

@@ -26,3 +26,14 @@ export const format = (key, n) =>
           p95_ms: (v) => number(v) + ' ms',
         }[key] || number
       )(n);
+
+export function comparisonRate(value, other) {
+  if (pct(value) !== pct(other)) return pct(value);
+  // Keep small differences visible when both values round to the same rate.
+  for (let digits = 3; digits <= 6; digits++) {
+    if (value.toFixed(digits) !== other.toFixed(digits)) {
+      return value.toFixed(digits) + '%';
+    }
+  }
+  return value + '%';
+}
