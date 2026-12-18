@@ -10,6 +10,11 @@ export default {
   data() {
     return { metrics, width: this.mini ? 120 : 600, active: null };
   },
+  watch: {
+    rows() {
+      this.active = null;
+    },
+  },
   mounted() {
     if (this.mini) return;
     this.observer = new ResizeObserver(() => {

@@ -109,7 +109,7 @@ p {
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
-#metrics,
+.metric-grid,
 .middle {
   display: grid;
   gap: 18px;
@@ -322,7 +322,7 @@ dialog::backdrop {
     font-size: 35px;
   }
   .middle,
-  #metrics {
+  .metric-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
@@ -350,7 +350,8 @@ dialog::backdrop {
     border-radius: 12px;
   }
 }
-#status:not(:empty) {
+#status:has(button),
+#status:not(:empty):not(:has(.sr-only)) {
   margin-bottom: 14px;
 }
 #status button {
@@ -368,6 +369,50 @@ summary {
 details div {
   margin-top: 5px;
 }
-[v-cloak] {
+[v-cloak] > :not(.heading, .skeleton),
+[v-cloak] #period {
   display: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.placeholder {
+  height: 15px;
+  border-radius: 6px;
+  background: linear-gradient(105deg, #e5ebe7 30%, #f4f7f5 50%, #e5ebe7 70%);
+  background-size: 240% 100%;
+}
+.placeholder + .placeholder {
+  margin-top: 12px;
+}
+.placeholder.short {
+  width: min(42%, 160px);
+}
+.placeholder.value {
+  width: 58%;
+  height: 32px;
+}
+.placeholder.plot {
+  height: 246px;
+}
+.placeholder.table-row {
+  height: 31px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .placeholder {
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
 }

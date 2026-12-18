@@ -1,4 +1,4 @@
-<section id="metrics">
+<section id="metrics" class="metric-grid">
   <div class="panel card" v-for="(name,key) in metrics" :key="key">
     {{ name }}
     <b>{{ format(key,report.totals[key]) }}</b>
@@ -6,3 +6,4 @@
     <trend-chart mini :rows="history" :metric="key"></trend-chart>
   </div>
 </section>
+

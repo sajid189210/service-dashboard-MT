@@ -1,0 +1,30 @@
+<div v-if="showSkeleton" class="skeleton" aria-hidden="true">
+  <div class="metric-grid">
+    <% for (let i = 0; i < 3; i++) { %>
+      <div class="panel">
+        <div class="placeholder short"></div>
+        <div class="placeholder value"></div>
+        <div class="placeholder short"></div>
+      </div>
+    <% } %>
+  </div>
+  <div class="middle">
+    <div class="panel">
+      <div class="placeholder short"></div>
+      <div class="placeholder plot"></div>
+    </div>
+    <div class="panel">
+      <div class="placeholder short"></div>
+      <div class="placeholder value"></div>
+      <div class="placeholder"></div>
+      <div class="placeholder"></div>
+      <div class="placeholder short"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="placeholder short"></div>
+    <% for (let i = 0; i < 5; i++) { %>
+      <div class="placeholder table-row"></div>
+    <% } %>
+  </div>
+</div>

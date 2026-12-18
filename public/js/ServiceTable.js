@@ -2,7 +2,12 @@ import { format, metrics } from './format.js';
 
 export default {
   template: '#table-template',
-  props: { rows: Array },
+  props: { rows: Array, service: String },
+  watch: {
+    service() {
+      this.search = '';
+    },
+  },
   emits: ['select'],
   data() {
     return {

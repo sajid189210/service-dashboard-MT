@@ -25,14 +25,15 @@
   <main id="dashboard" data-first="<%= available.first %>" data-latest="<%= available.latest %>" v-cloak>
     <%- include('partials/filters') %>
     <div id="status" role="status">
-      <template v-if="loading">Loading snapshot…</template>
+      <span v-if="loading" class="sr-only">Loading dashboard data…</span>
       <template v-else-if="error">{{ error }} <button @click="refresh">Retry</button></template>
       <template v-else-if="!report.records">No readings for this selection. Try another date or service.</template>
       <button v-else-if="report.issues.length" @click="openNotes">
         {{ report.issues.length }} data notes for this selection
       </button>
     </div>
-    <div v-if="!loading && !error && report.records" id="content">
+    <%- include('partials/skeleton') %>
+    <div v-if="report?.records && !error" v-show="!showSkeleton" :aria-busy="loading" id="content">
       <%- include('partials/metrics') %>
       <div class="middle">
         <section class="panel">
@@ -42,16 +43,17 @@
               <option v-for="(name,key) in metrics" :key="key" :value="key">{{ name }}</option>
             </select>
           </div>
-          <div id="history">{{ period(history[0].date, report.filters.to) }} · {{ service || 'All services' }}</div>
+          <div id="history">{{ period(history[0].date, report.filters.to) }} · {{ report.filters.service || 'All services' }}</div>
           <trend-chart :rows="history" :metric="metric"></trend-chart>
         </section>
         <%- include('partials/insight') %>
       </div>
-      <service-table :rows="report.byService" @select="select"></service-table>
+      <service-table :service="report.filters.service" :rows="report.byService" @select="select"></service-table>
     </div>
   </main>
   <%- include('partials/chart') %>
   <%- include('partials/table') %>
 </body>
 </html>
+
 

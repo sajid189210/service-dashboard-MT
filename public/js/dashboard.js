@@ -10,8 +10,12 @@ const openNotes = () => dialog.showModal();
 document.querySelector('#notes').onclick = openNotes;
 document.querySelector('#close').onclick = () => dialog.close();
 
-async function api(path, params) {
-  const res = await fetch('/api/' + path + '?' + new URLSearchParams(params));
+let activeRequest;
+
+async function api(path, params, signal) {
+  const res = await fetch('/api/' + path + '?' + new URLSearchParams(params), {
+    signal,
+  });
   const data = await res.json();
   if (!res.ok) throw Error(data.error);
   return data;
@@ -40,7 +44,7 @@ createApp({
       metric: 'error_rate_pct',
       loading: true,
       error: '',
-      request: 0,
+      showSkeleton: true,
       report: null,
       history: [],
       watch: null,
@@ -94,7 +98,13 @@ createApp({
       );
     },
     async refresh() {
-      const token = ++this.request;
+      activeRequest?.abort();
+      activeRequest = new AbortController();
+      const { signal } = activeRequest;
+      // Avoid flashing placeholders when the local API responds immediately.
+      const timer = setTimeout(() => {
+        if (!signal.aborted) this.showSkeleton = true;
+      }, 150);
       this.loading = true;
       this.error = '';
       const custom = this.range === 'custom';
@@ -104,18 +114,22 @@ createApp({
       if (this.service) params.service = this.service;
       try {
         const [report, history, watch] = await Promise.all([
-          api('usage', { ...params, from }),
-          api('usage', params),
-          api('insights', params),
+          api('usage', { ...params, from }, signal),
+          api('usage', params, signal),
+          api('insights', params, signal),
         ]);
-        if (token !== this.request) return;
+        if (signal.aborted) return;
         this.report = report;
         this.history = calendar(history.daily, to);
         this.watch = watch;
       } catch (error) {
-        if (token === this.request) this.error = error.message;
+        if (!signal.aborted) this.error = error.message;
       } finally {
-        if (token === this.request) this.loading = false;
+        clearTimeout(timer);
+        if (!signal.aborted) {
+          this.loading = false;
+          this.showSkeleton = false;
+        }
       }
     },
   },
